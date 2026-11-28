@@ -4,24 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080d35" />
-    <title>PKM History — IPB University</title>
+    <title>PKM Archive — IPB University</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="scroll-progress" aria-hidden="true"></div>
     <main>
       <nav class="nav container" aria-label="Main navigation">
-        <a class="brand" href="#home" aria-label="PKM History home">
+        <a class="brand" href="#home" aria-label="PKM Archive home">
           <span class="brand-mark">
             <svg viewBox="0 0 40 40" aria-hidden="true">
-              <path d="M20 3.5c8.8 0 16 7.2 16 16.5S28.8 36.5 20 36.5 4 29.3 4 20 11.2 3.5 20 3.5Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
-              <path d="M8 22.5c5-7.5 10-11 15-11 4 0 7 1.8 9 4.6M11 28c4.2-5 8.2-7.5 12-7.5 3.2 0 5.8 1.3 7.8 3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M5 11h30v23H5zM3 5h34v7H3zM15 20h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
             </svg>
           </span>
-          <span>PKM<span>History</span></span>
+          <span>PKM <span>Archive</span></span>
         </a>
 
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
@@ -31,6 +30,7 @@
         <div class="nav-links" id="nav-links">
           <a class="active" href="#home">Beranda</a>
           <a href="#archive">Arsip</a>
+          <a href="#idea-playground">Idea Playground</a>
           <a href="#timeline">Linimasa</a>
           <a href="#features">Tentang PKM</a>
           <a href="#faq">FAQ</a>
@@ -41,184 +41,265 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
             ID
           </button>
-          <button class="login-btn" type="button">Masuk IPB</button>
+          <button class="login-btn" type="button">Masuk Demo</button>
         </div>
       </nav>
       <section class="hero" id="home">
         <div class="hero-grid container">
           <div class="hero-copy" data-reveal>
-            <p class="eyebrow"><span></span> Arsip Inovasi Mahasiswa IPB <span></span></p>
-            <h1>Explore the History<br />of <strong>PKM IPB.</strong></h1>
-            <p class="hero-subtitle">Preserving Ideas, Celebrating Achievements.</p>
-            <p class="hero-description">Menjelajahi jejak kreativitas dan inovasi mahasiswa IPB dari tahun 2016 hingga 2026.</p>
-            <a class="primary-btn" href="#archive">
-              Jelajahi Arsip
+            <p class="eyebrow"><span></span> Arsip &amp; Eksplorasi Gagasan PKM IPB <span></span></p>
+            <h1>Telusuri PKM,<br /><strong>kembangkan gagasan.</strong></h1>
+            <p class="hero-subtitle">Satu ruang untuk arsip dan eksplorasi ide.</p>
+            <p class="hero-description">Coba pencarian berlabel contoh, telusuri linimasa, atau gunakan lima permainan untuk menyusun gagasan PKM.</p>
+            <a class="primary-btn" href="#public-search">
+              Cari judul PKM
               <span class="arrow">→</span>
             </a>
           </div>
 
-          <div class="hero-visual" aria-label="PKM archive preview">
+          <div class="hero-visual" aria-label="Pencarian arsip dan akses ke Idea Playground">
             <div class="orbit orbit-one"></div>
             <div class="orbit orbit-two"></div>
-            <div class="plane">
-              <svg viewBox="0 0 70 70" aria-hidden="true">
-                <path d="M10 59 63 8 50 61l-13-17-12 10-4-20-11-7 31-9-31 41Z" fill="#dfe7ff"/>
-                <path d="m63 8-26 36-11 10 3-19Z" fill="#8198ff"/>
-              </svg>
-            </div>
-
-            <article class="float-card award-card">
-              <div class="card-kicker">Capaian Historis</div>
-              <div class="award-number"><span>2016</span><small>— 2026</small></div>
-              <p>Jelajahi satu dekade inovasi</p>
-              <div class="avatar-stack">
-                <span>IPB</span><span>PKM</span><span>H</span>
-              </div>
-            </article>
-
-            <article class="float-card medal-card">
-              <div class="medal-icon">
-                <svg viewBox="0 0 24 24"><path d="M8 3h8l-1.2 5.2A5.4 5.4 0 0 1 12 11a5.4 5.4 0 0 1-2.8-2.8L8 3Z"/><circle cx="12" cy="14" r="5"/></svg>
-              </div>
-              <div>
-                <div class="card-kicker">Pencapaian PIMNAS</div>
-                <strong>Prestasi IPB</strong>
-              </div>
+            <article class="float-card period-card">
+              <div class="card-kicker">Rentang linimasa</div>
+              <div class="award-number"><span>2016—2026</span></div>
+              <p>Pilih tahun untuk melihat status arsip.</p>
+              <a class="period-card-link" href="#timeline">Lihat linimasa <span>→</span></a>
             </article>
 
             <article class="archive-window">
               <div class="window-top">
                 <div>
-                  <span class="window-label">Arsip Digital</span>
-                  <h3>Pencarian PKM</h3>
+                  <span class="window-label">Pencarian contoh</span>
+                  <h3>Cari judul PKM</h3>
                 </div>
-                <button type="button" aria-label="Open filters">
-                  <svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-                </button>
+                <span class="archive-window-mark" aria-hidden="true">PKM</span>
               </div>
-              <div class="search-pill">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
-                <span>Cari judul proyek...</span>
+              <div class="hero-search-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+                <input id="public-search" type="search" placeholder="Judul, topik, atau kata kunci..." aria-label="Cari judul, topik, atau kata kunci PKM" />
+                <button id="public-search-button" type="button">Cari</button>
               </div>
-              <div class="archive-content">
-                <div class="filter-row">
-                  <span class="selected">2026</span><span>2025</span><span>2024</span>
-                </div>
-                <div class="progress-ring">
-                  <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <circle cx="60" cy="60" r="47"/>
-                    <circle class="ring-value" cx="60" cy="60" r="47"/>
-                  </svg>
-                  <div><strong>11</strong><small>TAHUN</small></div>
-                </div>
-                <p>Periode arsip tersedia</p>
-                <div class="year-bars">
-                  <span style="height:28px"></span><span style="height:45px"></span><span style="height:38px"></span>
-                  <span style="height:58px"></span><span style="height:72px"></span><span style="height:64px"></span>
-                  <span style="height:78px"></span>
-                </div>
+              <div class="hero-search-note">
+                <span class="status-dot" aria-hidden="true"></span>
+                <p><strong>Data historis resmi belum tersedia.</strong><br />Pencarian menampilkan contoh berlabel agar fitur dapat dicoba.</p>
               </div>
             </article>
 
-            <div class="floating-tag tag-website">ARSIP</div>
-            <div class="floating-tag tag-uiux">IPB UNIVERSITY</div>
-            <div class="floating-person">
-              <div class="person-avatar">IPB</div>
-              <div><strong>PKM History</strong><span>Digital Archive</span></div>
-            </div>
+            <article class="hero-insight" aria-label="PKM Idea Playground">
+              <div class="hero-insight-top">
+                <span class="hero-insight-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4M8 10.8h5.6M10.8 8v5.6"/></svg>
+                </span>
+                <span>PKM IDEA PLAYGROUND</span>
+              </div>
+              <strong>5 permainan untuk menemukan dan merapikan gagasan.</strong>
+              <a class="hero-insight-link" href="#idea-playground">Mulai eksplorasi <span>→</span></a>
+            </article>
           </div>
         </div>
 
         <div class="hero-glow"></div>
       </section>
 
-      <section class="features" id="features">
+      <section class="platform-stats" aria-labelledby="platform-stats-title" aria-describedby="platform-stats-note">
         <div class="container">
-          <div class="section-heading" data-reveal>
-            <p>Fitur Arsip</p>
-            <h2>Menjelajahi Jejak<br /><strong>Inovasi Mahasiswa IPB</strong></h2>
-            <span>Temukan proyek PKM, pencapaian, dan dokumentasi bersejarah dalam satu arsip digital.</span>
+          <div class="stats-heading">
+            <div>
+              <p class="stats-kicker">GAMBARAN PLATFORM</p>
+              <h2 id="platform-stats-title">Jelajahi isi <strong>PKM Archive.</strong></h2>
+            </div>
+            <p class="stats-intro">Cuplikan jumlah fitur dan konten contoh. Arsip historis resmi belum tersedia.</p>
           </div>
 
-          <div class="feature-grid">
-            <article class="feature-card featured" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
-              </div>
-              <h3>Arsip PKM Lengkap</h3>
-              <p>Judul proyek dan informasi pendanaan dalam pencarian terstruktur.</p>
-              <a href="#archive">Jelajahi <span>→</span></a>
+          <div class="stats-grid archive-teasers">
+            <article class="stats-card teaser-card">
+              <div class="teaser-tags"><span>2026</span><span>PKM-RSH</span><span>Rp6.000.000</span></div>
+              <h3>“Dari Dunia Nyata ke Digital”: Pendekatan Psikoyuridis untuk Pencegahan Konflik dan Ujaran Kebencian</h3>
+              <p>🏫 Universitas Halmahera</p><p>👤 Yafet Side · Jonherz Stenly Patalatu, S.Pd</p>
             </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="m18 6 2-2"/></svg>
-              </div>
-              <h3>Pencarian Proyek</h3>
-              <p>Temukan ide berdasarkan judul, tahun, dan skema PKM.</p>
-              <a href="#archive">Jelajahi <span>→</span></a>
+            <article class="stats-card teaser-card">
+              <div class="teaser-tags"><span>2026</span><span>PKM-RSH</span><span>Rp6.000.000</span></div>
+              <h3>Eksplorasi Harmonisasi Makna Bolum Serga dan Praktik Sustainabilitas Alam</h3>
+              <p>🏫 Universitas Mulawarman</p><p>👤 Rania Nabila Safitri · Letus Sesapmali, S.Pd., M.Si</p>
             </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
-              </div>
-              <h3>Linimasa Historis</h3>
-              <p>Ikuti perkembangan program dan pencapaian setiap tahun.</p>
-              <a href="#timeline">Lihat linimasa <span>→</span></a>
+            <article class="stats-card teaser-card">
+              <div class="teaser-tags"><span>2026</span><span>PKM-RSH</span><span>Rp7.300.000</span></div>
+              <h3>Efektivitas Video Edukasi Berbasis Bahasa Jawa untuk Pencegahan Kekambuhan Diabetic Foot Ulcer</h3>
+              <p>🏫 Universitas Muhammadiyah Magelang</p><p>👤 In Fatwa Illahi · Eka Sakti Wahyuningtyas, S.Kep., Ners, M.Kep</p>
             </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.8 2.9 8.2 7 10 4.1-1.8 7-5.2 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-              </div>
-              <h3>Status Pencapaian</h3>
-              <p>Lihat keterangan pendanaan, PIMNAS, dan penghargaan.</p>
-              <a href="#archive">Pelajari <span>→</span></a>
+            <article class="stats-card teaser-card teaser-muted">
+              <div class="teaser-tags"><span>2026</span><span>PKM-RE</span><span>Rp6.700.000</span></div>
+              <h3>Optimasi Sensitivitas Warna Film Limbah Kulit Terong sebagai Sensor pH Optik</h3>
+              <p>🏫 Universitas Negeri Makassar</p><p>👤 Indri Maharani · Dr. Dra. Hasri, M.Si</p>
             </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-              </div>
-              <h3>Detail Tim PKM</h3>
-              <p>Informasi tim, pembimbing, dan status dari arsip resmi.</p>
-              <a href="#archive">Lihat contoh <span>→</span></a>
-            </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3"/><path d="m14 10 4 4"/></svg>
-              </div>
-              <h3>Dokumentasi Poster</h3>
-              <p>Pratinjau poster aman dengan akses khusus IPB.</p>
-              <a href="#archive">Pelajari <span>→</span></a>
-            </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><path d="M4 19V9l8-5 8 5v10"/><path d="M8 19v-6h8v6"/></svg>
-              </div>
-              <h3>Informasi Skema</h3>
-              <p>Pahami perkembangan nama dan kategori PKM lintas tahun.</p>
-              <a href="#timeline">Pelajari <span>→</span></a>
-            </article>
-            <article class="feature-card" data-reveal>
-              <div class="feature-icon">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-              </div>
-              <h3>Periode 2016—2026</h3>
-              <p>Satu dekade dokumentasi kreativitas mahasiswa IPB.</p>
-              <a href="#timeline">Lihat arsip <span>→</span></a>
-            </article>
+          </div>
+
+          <div class="stats-gate">
+            <p id="platform-stats-note">Cuplikan judul dan identitas ini adalah data dummy untuk demo, bukan rekam historis resmi PKM IPB.</p>
+            <button class="stats-gate-button" type="button" data-stat-login>Masuk Demo untuk membuka <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </section>
 
-      <section class="archive-preview" id="archive">
-        <div class="container archive-layout" data-reveal>
-          <div>
-            <p class="archive-label">Arsip PKM IPB</p>
-            <h2>Temukan ide dari<br />generasi sebelumnya.</h2>
+      <section class="features" id="features">
+        <div class="container">
+          <div class="section-heading" data-reveal>
+            <p>Mulai dari sini</p>
+            <h2>Dari pencarian<br /><strong>ke gagasan yang terarah.</strong></h2>
+            <span>Tiga langkah yang langsung menghubungkan arsip, rentang tahun, dan ruang pengembangan ide.</span>
           </div>
-          <div class="archive-search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
-            <span>Cari judul proyek PKM...</span>
-            <button type="button">Cari</button>
+
+          <div class="feature-actions">
+            <a class="feature-action" href="#public-search">
+              <span class="feature-action-index">01</span>
+              <span class="feature-action-copy"><strong>Cari judul PKM</strong><small>Uji pencarian dengan contoh data berlabel.</small></span>
+              <span class="feature-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="feature-action" href="#timeline">
+              <span class="feature-action-index">02</span>
+              <span class="feature-action-copy"><strong>Lihat linimasa</strong><small>Jelajahi pilihan tahun 2016–2026 dan status datanya.</small></span>
+              <span class="feature-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="feature-action" href="#idea-playground">
+              <span class="feature-action-index">03</span>
+              <span class="feature-action-copy"><strong>Kembangkan gagasan</strong><small>Gunakan lima permainan dari pencarian ide hingga analisis judul.</small></span>
+              <span class="feature-action-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="idea-playground" id="idea-playground" aria-labelledby="playground-title">
+        <div class="container">
+          <header class="playground-heading" data-reveal>
+            <p class="playground-eyebrow">PKM IDEA PLAYGROUND</p>
+            <h2 id="playground-title">Dari rasa ingin tahu<br /><strong>menjadi gagasan yang terarah.</strong></h2>
+            <p>Eksplorasi masalah, rancang pendekatan, lalu uji kejelasan idemu lewat lima permainan edukatif.</p>
+          </header>
+
+          <div class="playground-profile" aria-label="Progres permainan di perangkat ini">
+            <div class="playground-profile-copy">
+              <span class="profile-caption">PERJALANAN IDEMU</span>
+              <strong><span id="playground-level">Level 1</span><span class="profile-divider">·</span><span id="playground-rank">Penjelajah</span></strong>
+              <span id="playground-points">0 XP terkumpul</span>
+            </div>
+            <div class="playground-profile-progress">
+              <div class="profile-progress-track" role="progressbar" aria-label="Progres menuju level berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="playground-level-progress"></span>
+              </div>
+              <small id="playground-next-level">100 XP menuju level berikutnya</small>
+            </div>
+          </div>
+          <p class="playground-storage-note" id="playground-storage-note" role="status">Progres dan ide tersimpan hanya di perangkat ini. Saran permainan bukan penilaian atau panduan resmi seleksi.</p>
+
+          <ol class="playground-journey" aria-label="Alur pengembangan gagasan">
+            <li><span>01</span><strong>Temukan arah</strong><small>Title Hunter · Swipe Your Idea</small></li>
+            <li><span>02</span><strong>Rangkai konsep</strong><small>Title Builder</small></li>
+            <li><span>03</span><strong>Uji dan perbaiki</strong><small>Idea Detective · Title Analyzer</small></li>
+          </ol>
+
+          <div class="playground-game-grid">
+            <article class="playground-game-card game-hunter">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4M8 10.5h5M10.5 8v5"/></svg>
+                </span>
+                <span class="game-card-index">01</span>
+              </div>
+              <p class="game-card-kicker">Belum punya judul</p>
+              <h3>Title Hunter</h3>
+              <p class="game-card-description">Padukan minat, masalah, sasaran, dan bentuk solusi untuk membuka beberapa arah gagasan.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>4–6 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="hunter">Temukan ide <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-swipe">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M7 4v7M7 7h8a4 4 0 0 1 4 4v1M17 20v-7M17 17H9a4 4 0 0 1-4-4v-1"/></svg>
+                </span>
+                <span class="game-card-index">02</span>
+              </div>
+              <p class="game-card-kicker">Masih mencari inspirasi</p>
+              <h3>Swipe Your Idea</h3>
+              <p class="game-card-description">Jelajahi 32 kartu masalah dan pendekatan. Simpan yang menarik, lewati yang belum cocok.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>5–8 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="swipe">Jelajahi kartu <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-builder">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h8M5 20h8M17 15v5M14.5 17.5h5"/></svg>
+                </span>
+                <span class="game-card-index">03</span>
+              </div>
+              <p class="game-card-kicker">Sudah punya gambaran</p>
+              <h3>Title Builder</h3>
+              <p class="game-card-description">Susun masalah, sasaran, metode, inovasi, dan dampak dalam lima langkah yang runtut.</p>
+              <div class="game-card-meta"><span>Menengah</span><span>6–8 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="builder">Rangkai judul <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-detective">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 4.3 3.2 7.3 8 9 4.8-1.7 8-4.7 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <span class="game-card-index">04</span>
+              </div>
+              <p class="game-card-kicker">Asah cara berpikir</p>
+              <h3>Idea Detective</h3>
+              <p class="game-card-description">Latih analisis pada 8 skenario: telusuri akar masalah, urgensi, solusi, dan peluang kebaruan.</p>
+              <div class="game-card-meta"><span>Menengah</span><span>10–14 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="detective">Mulai investigasi <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-analyzer">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg>
+                </span>
+                <span class="game-card-index">05</span>
+              </div>
+              <p class="game-card-kicker">Sudah punya judul</p>
+              <h3>Title Analyzer</h3>
+              <p class="game-card-description">Periksa fokus, masalah, objek, metode, inovasi, dan relevansi—lalu temukan bagian yang bisa diperjelas.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>3–5 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="analyzer">Analisis judul <span>→</span></button>
+            </article>
+          </div>
+
+          <section class="playground-workspace" id="playground-workspace" aria-label="Area permainan" hidden>
+            <div class="workspace-toolbar">
+              <button class="workspace-back" type="button" data-playground-action="back">← Kembali ke permainan</button>
+              <span id="workspace-game-label">Permainan</span>
+            </div>
+            <div class="workspace-content" id="workspace-content" aria-live="polite"></div>
+          </section>
+
+          <details class="playground-saved">
+            <summary><span>Ruang ide tersimpan</span><span class="saved-count" id="playground-saved-count">0</span></summary>
+            <p class="saved-intro">Simpan hasil permainan atau ide yang kamu sukai. Semua tersimpan lokal di perangkat ini.</p>
+            <div class="saved-ideas-list" id="playground-saved-list"></div>
+            <p class="saved-empty" id="playground-saved-empty">Belum ada ide yang disimpan.</p>
+            <button class="clear-playground-data" type="button" data-playground-action="clear-progress">Hapus seluruh progres lokal</button>
+          </details>
+          <p class="playground-global-feedback" id="playground-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="archive-preview" id="archive">
+        <div class="container archive-status" data-reveal>
+          <div class="archive-status-copy">
+            <p class="archive-label">STATUS ARSIP</p>
+            <h2>Arsip historis resmi belum tersedia.</h2>
+            <p>Pencarian saat ini membuka contoh berlabel untuk mencoba fitur. Contoh tersebut bukan rekam historis PKM IPB.</p>
+          </div>
+          <div class="archive-status-links">
+            <a href="#public-search">Coba pencarian contoh <span>→</span></a>
+            <a href="#idea-playground">Mulai dari gagasan <span>→</span></a>
           </div>
         </div>
       </section>
@@ -252,16 +333,16 @@
         <div class="container faq-layout" data-reveal>
           <div class="faq-heading">
             <p>Pertanyaan Umum</p>
-            <h2>Kenali arsip<br />PKM History.</h2>
+            <h2>Kenali arsip<br />PKM Archive.</h2>
           </div>
           <div class="faq-list">
             <details>
-              <summary>Apa itu PKM History?</summary>
+              <summary>Apa itu PKM Archive?</summary>
               <p>Arsip digital yang dirancang untuk mendokumentasikan perjalanan Program Kreativitas Mahasiswa di IPB University.</p>
             </details>
             <details>
               <summary>Apakah semua data proyek sudah tersedia?</summary>
-              <p>Belum. Data historis akan ditampilkan setelah dataset resmi dan kontrak backend tersedia. Informasi yang belum terverifikasi tidak ditampilkan.</p>
+              <p>Data historis resmi belum tersedia. Mode demo menyediakan contoh dummy untuk mencoba pencarian dan filter; data tersebut bukan rekam historis IPB.</p>
             </details>
             <details>
               <summary>Bagaimana cara mengakses poster?</summary>
@@ -270,7 +351,65 @@
           </div>
         </div>
       </section>
+
+      <section class="demo-dashboard" id="dashboard" hidden>
+        <div class="container">
+          <header class="dashboard-heading">
+            <p class="dashboard-eyebrow"><span></span> MODE DEMO · DATA DUMMY</p>
+            <h1>Selamat datang di<br /><strong>PKM Archive.</strong></h1>
+            <p>Jelajahi contoh tampilan arsip, coba pencarian, dan gunakan filter di bawah.</p>
+            <div class="demo-notice" role="note">
+              <strong>Catatan:</strong> Semua judul, tahun, skema, dan status pada halaman ini adalah data dummy untuk demo—bukan rekam historis resmi IPB.
+            </div>
+          </header>
+
+          <section class="dashboard-summary" aria-label="Ringkasan data demo">
+            <article><span>Total contoh</span><strong id="demo-total">0</strong><small>semua data dummy</small></article>
+            <article><span>Rentang contoh</span><strong id="demo-year-range">—</strong><small>tahun pada data dummy</small></article>
+            <article><span>Skema contoh</span><strong id="demo-scheme-count">0</strong><small>kategori demo</small></article>
+          </section>
+
+          <section class="demo-archive" id="demo-archive" aria-labelledby="demo-archive-title">
+            <div class="demo-archive-heading">
+              <div>
+                <p class="archive-label">ARSIP CONTOH</p>
+                <h2 id="demo-archive-title">Jelajahi data dummy</h2>
+                <p class="demo-help">Gunakan kolom pencarian atau pilih filter. Hasil berubah langsung.</p>
+              </div>
+              <span class="dummy-tag">DATA DUMMY</span>
+            </div>
+
+            <div class="archive-filters">
+              <label class="search-control">
+                <span>Cari judul proyek</span>
+                <input id="demo-search" type="search" placeholder="Contoh: energi, pangan..." autocomplete="off" />
+              </label>
+              <label>
+                <span>Tahun</span>
+                <select id="demo-year"><option value="">Semua tahun</option></select>
+              </label>
+              <label>
+                <span>Skema contoh</span>
+                <select id="demo-scheme"><option value="">Semua skema</option></select>
+              </label>
+              <label>
+                <span>Status contoh</span>
+                <select id="demo-status"><option value="">Semua status</option></select>
+              </label>
+              <button class="clear-filters" id="clear-demo-filters" type="button">Reset filter</button>
+            </div>
+
+            <div class="results-heading">
+              <p id="demo-result-count" aria-live="polite">Memuat data contoh...</p>
+              <span>Seluruh hasil diberi label dummy</span>
+            </div>
+            <div class="project-grid" id="demo-projects" aria-live="polite"></div>
+            <p class="empty-results" id="demo-empty" hidden>Tidak ada contoh yang cocok. Coba ubah kata pencarian atau filter.</p>
+          </section>
+        </div>
+      </section>
     </main>
     <script type="module" src="./script.js"></script>
+    <script type="module" src="./idea-playground.js"></script>
   </body>
 </html>
