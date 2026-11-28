@@ -53,7 +53,9 @@ const defaultState = () => ({
 });
 
 let storageIssue = "";
-let state = loadState();
+let storageAdapter = null;
+let initialized = false;
+let state = defaultState();
 let activeGame = null;
 let currentShare = { title: "", text: "" };
 let swipePointer = null;
@@ -62,13 +64,13 @@ function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function loadState() {
+function loadState(rawSerialized) {
   const initial = defaultState();
   try {
-    const serialized = localStorage.getItem(STORAGE_KEY);
+    const serialized = rawSerialized !== undefined ? rawSerialized : localStorage.getItem(STORAGE_KEY);
     if (!serialized) return initial;
 
-    const stored = JSON.parse(serialized);
+    const stored = typeof serialized === "string" ? JSON.parse(serialized) : serialized;
     if (!isRecord(stored) || stored.version !== 1) {
       throw new Error("The saved progress has an unsupported format.");
     }
@@ -156,12 +158,20 @@ function normalizeText(value) {
 }
 
 function persistState() {
+  const serialized = JSON.stringify(state);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, serialized);
     storageIssue = "";
   } catch (error) {
     storageIssue = "Penyimpanan lokal tidak tersedia. Progres mungkin hilang saat tab ini ditutup.";
     console.error("Could not save PKM Idea Playground progress:", error);
+  }
+  if (storageAdapter?.saveProgress) {
+    Promise.resolve(storageAdapter.saveProgress(serialized)).catch((error) => {
+      storageIssue = "Gagal menyinkronkan progres ke akun. Perubahan tersimpan sementara di perangkat ini.";
+      console.error("Could not sync PKM Idea Playground progress:", error);
+      updateStorageNote();
+    });
   }
   updateStorageNote();
   renderProfile();
@@ -170,7 +180,8 @@ function persistState() {
 
 function updateStorageNote() {
   storageNote.textContent = storageIssue
-    || "Progres dan ide tersimpan hanya di perangkat ini. Saran permainan bukan penilaian atau panduan resmi seleksi.";
+    || storageAdapter?.defaultNote
+    || "Progres dan ide tersimpan di akunmu. Saran permainan bukan penilaian atau panduan resmi seleksi.";
   storageNote.classList.toggle("storage-warning", Boolean(storageIssue));
 }
 
@@ -1217,8 +1228,8 @@ function handleWorkspaceSubmit(event) {
   else if (form.dataset.gameForm === "analyzer") submitAnalyzer(form);
 }
 
-function clearAllProgress() {
-  if (!window.confirm("Hapus semua progres, ide yang disimpan, dan hasil permainan di perangkat ini?")) return;
+async function clearAllProgress() {
+  if (!window.confirm("Hapus semua progres, ide yang disimpan, dan hasil permainan di akunmu?")) return;
   try {
     localStorage.removeItem(STORAGE_KEY);
     state = defaultState();
@@ -1226,12 +1237,15 @@ function clearAllProgress() {
     currentShare = { title: "", text: "" };
     workspace.hidden = true;
     storageIssue = "";
+    if (storageAdapter?.clearProgress) {
+      await storageAdapter.clearProgress(JSON.stringify(state));
+    }
     updateStorageNote();
     renderProfile();
     renderSavedItems();
     playground.querySelector(".playground-game-grid").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
-    storageIssue = "Progres tidak dapat dihapus dari penyimpanan lokal. Coba kembali melalui pengaturan penyimpanan browser.";
+    storageIssue = "Progres tidak dapat dihapus dari penyimpanan akun. Coba kembali beberapa saat lagi.";
     console.error("Could not clear PKM Idea Playground progress:", error);
     updateStorageNote();
   }
@@ -1361,13 +1375,26 @@ function bindSwipeInteractions() {
   });
 }
 
-playground.addEventListener("click", handlePlaygroundClick);
-workspaceContent.addEventListener("submit", handleWorkspaceSubmit);
-workspaceContent.addEventListener("input", (event) => {
-  const form = event.target.closest("form[data-game-form]");
-  if (form) updateFormDraft(form);
-});
-bindSwipeInteractions();
-updateStorageNote();
-renderProfile();
-renderSavedItems();
+export function initIdeaPlayground(adapter = {}) {
+  storageAdapter = adapter;
+  storageIssue = "";
+  state = loadState(adapter.initialProgress);
+  activeGame = null;
+  currentShare = { title: "", text: "" };
+  workspace.hidden = true;
+
+  if (!initialized) {
+    playground.addEventListener("click", handlePlaygroundClick);
+    workspaceContent.addEventListener("submit", handleWorkspaceSubmit);
+    workspaceContent.addEventListener("input", (event) => {
+      const form = event.target.closest("form[data-game-form]");
+      if (form) updateFormDraft(form);
+    });
+    bindSwipeInteractions();
+    initialized = true;
+  }
+
+  updateStorageNote();
+  renderProfile();
+  renderSavedItems();
+}

@@ -1575,3 +1575,112 @@ main[data-page="dashboard"] .nav-links a.active::after { bottom: -8px; }
     transition-duration: .01ms !important;
   }
 }
+
+[hidden] { display: none !important; }
+
+main[data-page="auth"] .nav,
+main[data-page="dashboard"] .nav {
+  color: var(--navy);
+  background: #0d1547;
+  max-width: none;
+  padding-inline: max(20px, calc((100% - 1220px) / 2));
+}
+
+.auth-gate {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 160px);
+  padding: 48px 20px;
+}
+.auth-card {
+  display: grid;
+  gap: 14px;
+  width: min(460px, 100%);
+  padding: 36px 32px;
+  border: 1px solid #e2e7f4;
+  border-radius: 22px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 22px 48px rgba(31,42,94,.08);
+  text-align: center;
+}
+.auth-card h1 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 30px;
+  letter-spacing: -1.1px;
+}
+.auth-card p {
+  margin: 0;
+  color: #626e8c;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.auth-card .login-btn {
+  justify-self: center;
+  min-width: 230px;
+  margin-top: 6px;
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(135deg, #536bff, #3c54e8);
+  font-weight: 700;
+  box-shadow: 0 12px 26px rgba(83,107,255,.28);
+}
+.auth-card .login-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6278ff, #4960f0);
+  transform: translateY(-1px);
+}
+.auth-card .login-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+#auth-message {
+  min-height: 20px;
+  color: #465fd2;
+  font-size: 12px;
+  font-weight: 600;
+}
+.auth-card > a {
+  color: #536bff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.auth-card > a:hover { text-decoration: underline; }
+.archive-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.archive-pages button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.project-leader {
+  margin-top: 6px;
+  color: #53607e;
+  font-weight: 600;
+}
+#game-loading {
+  padding: 36px 0;
+  color: #66718c;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.site-footer {
+  padding: 28px 0 36px;
+  border-top: 1px solid #e8ebf4;
+  color: #6d7792;
+  font-size: 12px;
+}
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.site-footer p { margin: 0; }
+

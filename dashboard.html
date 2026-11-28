@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d35" />
+    <title>Dashboard · PKM Archive — IPB University</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <main data-page="auth">
+      <nav class="nav container" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="PKM Archive home">
+          <span class="brand-mark">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M5 11h30v23H5zM3 5h34v7H3zM15 20h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>PKM <span>Archive</span></span>
+        </a>
+
+        <button class="menu-toggle" hidden type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+
+        <div class="nav-links" hidden id="nav-links">
+          <a href="#dashboard">Dashboard</a><a href="#demo-archive">Arsip</a><a href="#idea-playground">Permainan ide</a>
+        </div>
+
+        <div class="nav-actions">
+          <button class="login-btn" id="logout" type="button" hidden>Keluar</button>
+        </div>
+      </nav>
+      <section class="auth-gate" id="auth-gate">
+        <div class="auth-card">
+          <span class="archive-label">AKSES MAHASISWA IPB</span>
+          <h1>Masuk ke PKM Archive</h1>
+          <p>Gunakan akun Google kampus <strong>@apps.ipb.ac.id</strong> untuk membuka arsip dan menyimpan progres permainanmu.</p>
+          <button type="button" class="login-btn" id="google-login" disabled>Masuk dengan Google IPB</button>
+          <p role="status" id="auth-message">Memeriksa sesi…</p>
+          <a href="/">Kembali ke beranda</a>
+        </div>
+      </section>
+      <section class="demo-dashboard" id="dashboard" hidden>
+        <div class="container">
+          <header class="dashboard-heading">
+            <p class="dashboard-eyebrow"><span></span> DASHBOARD MAHASISWA</p>
+            <h1>Selamat datang di<br /><strong>PKM Archive.</strong></h1>
+            <p>Telusuri arsip PKM atau lanjutkan permainan idemu.</p>
+            <div class="demo-notice" id="account-email">
+              
+            </div>
+          </header>
+
+          <section class="dashboard-summary" aria-label="Ringkasan data demo">
+            <article><span>Judul PKM</span><strong id="demo-total">0</strong><small>dalam arsip</small></article>
+            <article><span>Rentang tahun</span><strong id="demo-year-range">—</strong><small>tahun arsip</small></article>
+            <article><span>Skema PKM</span><strong id="demo-scheme-count">0</strong><small>bidang kegiatan</small></article>
+          </section>
+
+          <section class="demo-archive" id="demo-archive" aria-labelledby="demo-archive-title">
+            <div class="demo-archive-heading">
+              <div>
+                <p class="archive-label">KOLEKSI PKM</p>
+                <h2 id="demo-archive-title">Telusuri arsip</h2>
+                <p class="demo-help">Gunakan kolom pencarian atau pilih filter. Hasil berubah langsung.</p>
+              </div>
+              <a href="#idea-playground">Buka permainan ide</a>
+            </div>
+
+            <div class="archive-filters">
+              <label class="search-control">
+                <span>Cari judul atau kampus</span>
+                <input id="demo-search" type="search" placeholder="Contoh: energi, pangan..." autocomplete="off" />
+              </label>
+              <label>
+                <span>Tahun</span>
+                <select id="demo-year"><option value="">Semua tahun</option></select>
+              </label>
+              <label>
+                <span>Skema PKM</span>
+                <select id="demo-scheme"><option value="">Semua skema</option></select>
+              </label>
+              <label>
+                <span>Tahap tertinggi</span>
+                <select id="demo-status"><option value="">Semua tahap</option></select>
+              </label>
+              <button class="clear-filters" id="clear-demo-filters" type="button">Reset filter</button>
+            </div>
+
+            <div class="results-heading">
+              <p id="demo-result-count" aria-live="polite">Memuat arsip…</p>
+
+            </div>
+            <div class="project-grid" id="demo-projects" aria-live="polite"></div>
+            <p class="empty-results" id="demo-empty" hidden>Tidak ada judul yang cocok. Coba ubah kata pencarian atau filter.</p>
+            <div class="archive-pages"><button class="clear-filters" id="prev-page" type="button" disabled>Sebelumnya</button><button class="clear-filters" id="next-page" type="button" disabled>Berikutnya</button><button class="clear-filters" id="retry-archive" type="button" hidden>Coba lagi</button></div>
+          </section>
+        </div>
+        <div id="game-loading" class="container" role="status">Memuat progres permainan…</div>
+      <section class="idea-playground" id="idea-playground" hidden aria-labelledby="playground-title">
+        <div class="container">
+          <header class="playground-heading">
+            <p class="playground-eyebrow">PKM IDEA PLAYGROUND</p>
+            <h2 id="playground-title">Dari rasa ingin tahu<br /><strong>menjadi gagasan yang terarah.</strong></h2>
+            <p>Eksplorasi masalah, rancang pendekatan, lalu uji kejelasan idemu lewat lima permainan edukatif.</p>
+          </header>
+
+          <div class="playground-profile" aria-label="Progres permainan di akunmu">
+            <div class="playground-profile-copy">
+              <span class="profile-caption">PERJALANAN IDEMU</span>
+              <strong><span id="playground-level">Level 1</span><span class="profile-divider">·</span><span id="playground-rank">Penjelajah</span></strong>
+              <span id="playground-points">0 XP terkumpul</span>
+            </div>
+            <div class="playground-profile-progress">
+              <div class="profile-progress-track" role="progressbar" aria-label="Progres menuju level berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="playground-level-progress"></span>
+              </div>
+              <small id="playground-next-level">100 XP menuju level berikutnya</small>
+            </div>
+          </div>
+          <p class="playground-storage-note" id="playground-storage-note" role="status">Memuat progres akun…</p>
+
+          <ol class="playground-journey" aria-label="Alur pengembangan gagasan">
+            <li><span>01</span><strong>Temukan arah</strong><small>Title Hunter · Swipe Your Idea</small></li>
+            <li><span>02</span><strong>Rangkai konsep</strong><small>Title Builder</small></li>
+            <li><span>03</span><strong>Uji dan perbaiki</strong><small>Idea Detective · Title Analyzer</small></li>
+          </ol>
+
+          <div class="playground-game-grid">
+            <article class="playground-game-card game-hunter">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4M8 10.5h5M10.5 8v5"/></svg>
+                </span>
+                <span class="game-card-index">01</span>
+              </div>
+              <p class="game-card-kicker">Belum punya judul</p>
+              <h3>Title Hunter</h3>
+              <p class="game-card-description">Padukan minat, masalah, sasaran, dan bentuk solusi untuk membuka beberapa arah gagasan.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>4–6 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="hunter">Temukan ide <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-swipe">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M7 4v7M7 7h8a4 4 0 0 1 4 4v1M17 20v-7M17 17H9a4 4 0 0 1-4-4v-1"/></svg>
+                </span>
+                <span class="game-card-index">02</span>
+              </div>
+              <p class="game-card-kicker">Masih mencari inspirasi</p>
+              <h3>Swipe Your Idea</h3>
+              <p class="game-card-description">Jelajahi 32 kartu masalah dan pendekatan. Simpan yang menarik, lewati yang belum cocok.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>5–8 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="swipe">Jelajahi kartu <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-builder">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h8M5 20h8M17 15v5M14.5 17.5h5"/></svg>
+                </span>
+                <span class="game-card-index">03</span>
+              </div>
+              <p class="game-card-kicker">Sudah punya gambaran</p>
+              <h3>Title Builder</h3>
+              <p class="game-card-description">Susun masalah, sasaran, metode, inovasi, dan dampak dalam lima langkah yang runtut.</p>
+              <div class="game-card-meta"><span>Menengah</span><span>6–8 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="builder">Rangkai judul <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-detective">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 4.3 3.2 7.3 8 9 4.8-1.7 8-4.7 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <span class="game-card-index">04</span>
+              </div>
+              <p class="game-card-kicker">Asah cara berpikir</p>
+              <h3>Idea Detective</h3>
+              <p class="game-card-description">Latih analisis pada 8 skenario: telusuri akar masalah, urgensi, solusi, dan peluang kebaruan.</p>
+              <div class="game-card-meta"><span>Menengah</span><span>10–14 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="detective">Mulai investigasi <span>→</span></button>
+            </article>
+
+            <article class="playground-game-card game-analyzer">
+              <div class="game-card-top">
+                <span class="game-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg>
+                </span>
+                <span class="game-card-index">05</span>
+              </div>
+              <p class="game-card-kicker">Sudah punya judul</p>
+              <h3>Title Analyzer</h3>
+              <p class="game-card-description">Periksa fokus, masalah, objek, metode, inovasi, dan relevansi—lalu temukan bagian yang bisa diperjelas.</p>
+              <div class="game-card-meta"><span>Pemula</span><span>3–5 menit</span></div>
+              <button class="game-launch" type="button" data-start-game="analyzer">Analisis judul <span>→</span></button>
+            </article>
+          </div>
+
+          <section class="playground-workspace" id="playground-workspace" aria-label="Area permainan" hidden>
+            <div class="workspace-toolbar">
+              <button class="workspace-back" type="button" data-playground-action="back">← Kembali ke permainan</button>
+              <span id="workspace-game-label">Permainan</span>
+            </div>
+            <div class="workspace-content" id="workspace-content" aria-live="polite"></div>
+          </section>
+
+          <details class="playground-saved">
+            <summary><span>Ruang ide tersimpan</span><span class="saved-count" id="playground-saved-count">0</span></summary>
+            <p class="saved-intro">Simpan hasil permainan atau ide yang kamu sukai. Semua tersimpan di akunmu.</p>
+            <div class="saved-ideas-list" id="playground-saved-list"></div>
+            <p class="saved-empty" id="playground-saved-empty">Belum ada ide yang disimpan.</p>
+            <button class="clear-playground-data" type="button" data-playground-action="clear-progress">Hapus seluruh progres akun</button>
+          </details>
+          <p class="playground-global-feedback" id="playground-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><strong>PKM Archive</strong><p>Dikembangkan oleh <b>Dwina Sarah Diva</b> dan <b>Rizal Hadi</b>.</p></div>
+    </footer>
+    <script type="module" src="./dashboard.js"></script>
+  </body>
+</html>
