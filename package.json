@@ -5,10 +5,14 @@
   "scripts": {
     "start": "vite --host 0.0.0.0",
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build"
+    "build": "node ./node_modules/vite/bin/vite.js build"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.3": true,
+    "esbuild@0.28.2": true
   },
   "devDependencies": {
-    "vite": "^7.2.2"
+    "vite": "^7.3.8"
   },
   "dependencies": {
     "firebase": "^12.19.0",
