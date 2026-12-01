@@ -1,10 +1,10 @@
 import summary from "virtual:archive-summary";
+import { createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
 
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const loginButton = document.querySelector(".login-btn");
-const statLoginButton = document.querySelector("[data-stat-login]");
 const publicSearchInput = document.querySelector("#public-search");
 const publicSearchButton = document.querySelector("#public-search-button");
 
@@ -30,7 +30,6 @@ function goToDashboard(params = {}, hash = "") {
 }
 
 loginButton?.addEventListener("click", () => goToDashboard());
-statLoginButton?.addEventListener("click", () => goToDashboard({}, "#demo-archive"));
 
 function submitPublicSearch() {
   const query = publicSearchInput?.value.trim() || "";
@@ -108,36 +107,325 @@ if (yearRangeEl && years.length) {
 }
 
 const teasersContainer = document.querySelector(".archive-teasers");
-if (teasersContainer && latestYear) {
-  const previews = summary.years[latestYear]?.preview || [];
-  teasersContainer.replaceChildren(...previews.slice(0, 3).map((item) => {
-    const card = document.createElement("article");
-    card.className = "stats-card teaser-card";
+const previewTitle = document.querySelector("#preview-title");
+const previewNote = document.querySelector("#preview-note");
+const previewSearch = document.querySelector("#preview-search");
+const previewYearFrom = document.querySelector("#preview-year-from");
+const previewYearTo = document.querySelector("#preview-year-to");
+const previewCampus = document.querySelector("#preview-campus");
+const previewSort = document.querySelector("#preview-sort");
+const previewFundingMin = document.querySelector("#preview-funding-min");
+const previewFundingMax = document.querySelector("#preview-funding-max");
+const previewSchemes = document.querySelector("#preview-schemes");
+const previewResultsCount = document.querySelector("#preview-results-count");
+const previewReset = document.querySelector("#preview-reset");
+const querySuggestions = document.querySelector(".archive-filter-suggestions");
+const allLandingPreviews = summary.landingPreview || Object.values(summary.years || {}).flatMap(({ preview = [] }) => preview);
+const allPimnasPreviews = summary.pimnasPreview || Object.values(summary.years || {}).flatMap(({ pimnasPreview = [] }) => pimnasPreview);
+const allPreviewItems = [...allLandingPreviews, ...allPimnasPreviews];
+const previewState = { schemes: new Set() };
+const searchFields = new Set(["kampus", "campus", "pimnas", "dana", "funding", "skim", "skema", "scheme", "ketua", "leader", "dosen", "dospem", "pembimbing", "tahun", "year", "judul", "title"]);
+const normalizeSearchText = (value) => String(value || "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .toLocaleLowerCase("id")
+  .replace(/[^a-z0-9]+/g, " ")
+  .trim();
+const hasPimnas = (item) => item.timeline?.some((entry) => entry.tahap?.toLowerCase() === "pimnas");
 
-    const tags = document.createElement("div");
-    tags.className = "teaser-tags";
-    [latestYear, item.scheme, `${(summary.years[latestYear]?.count || 0).toLocaleString("id-ID")} judul`].forEach((text) => {
-      const span = document.createElement("span");
-      span.textContent = text;
-      tags.append(span);
-    });
+function parseSearchQuery(query) {
+  const tokens = query.match(/[a-z]+:"[^"]*"|"[^"]+"|\S+/gi) || [];
+  const terms = [];
+  const filters = [];
+  tokens.forEach((token) => {
+    const match = token.match(/^([a-z]+):(.+)$/i);
+    if (!match) {
+      terms.push(token.replace(/^"|"$/g, ""));
+      return;
+    }
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const campus = document.createElement("p");
-    campus.textContent = item.campus;
-
-    card.append(tags, title, campus);
-    return card;
-  }));
+    const field = match[1].toLowerCase();
+    const value = match[2].replace(/^"|"$/g, "");
+    if (!value) return;
+    if (!searchFields.has(field)) {
+      terms.push(token);
+      return;
+    }
+    filters.push({ field, value });
+  });
+  return { terms, filters };
 }
+
+function matchesCampus(campus, query) {
+  const normalizedCampus = normalizeSearchText(campus);
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return true;
+  const acronym = normalizedCampus.split(" ").map((word) => word[0]).join("");
+  return normalizedCampus.includes(normalizedQuery) || acronym.includes(normalizedQuery.replace(/\s/g, ""));
+}
+
+function matchesScheme(scheme, query) {
+  const normalizedScheme = normalizeSearchText(scheme).replace(/^pkm\s*/, "").replace(/\s/g, "");
+  const normalizedQuery = normalizeSearchText(query).replace(/^pkm\s*/, "").replace(/\s/g, "");
+  return normalizedScheme === normalizedQuery;
+}
+
+function parseFundingQuery(value) {
+  const match = value.match(/^(>=|<=|>|<|=)?\s*([\d.,]+)\s*(jt|juta|miliar|m|rb|ribu)?$/i);
+  if (!match) return null;
+  const amountText = match[2].replace(",", ".");
+  const amount = Number(amountText);
+  if (!Number.isFinite(amount)) return null;
+  const unit = (match[3] || "").toLowerCase();
+  const multiplier = unit === "jt" || unit === "juta" ? 1_000_000
+    : unit === "m" || unit === "miliar" ? 1_000_000_000
+      : unit === "rb" || unit === "ribu" ? 1_000 : 1;
+  return { operator: match[1] || "=", amount: amount * multiplier };
+}
+
+function matchesFundingQuery(funding, query) {
+  if (!Number.isFinite(funding) || funding <= 0) return false;
+  const parsed = parseFundingQuery(query);
+  if (!parsed) return false;
+  if (parsed.operator === ">") return funding > parsed.amount;
+  if (parsed.operator === ">=") return funding >= parsed.amount;
+  if (parsed.operator === "<") return funding < parsed.amount;
+  if (parsed.operator === "<=") return funding <= parsed.amount;
+  return funding === parsed.amount;
+}
+
+function matchesSearchFilters(item, parsedQuery, selectedSchemes) {
+  const searchText = normalizeSearchText([
+    item.title, item.campus, item.leader, item.supervisor, item.scheme, item.year,
+  ].filter(Boolean).join(" "));
+  if (parsedQuery.terms.some((term) => !searchText.includes(normalizeSearchText(term)))) return false;
+
+  const itemIsPimnas = hasPimnas(item);
+  const schemeSelection = [...selectedSchemes].filter((scheme) => scheme !== "PIMNAS");
+  if (selectedSchemes.has("PIMNAS") && !itemIsPimnas) return false;
+  if (schemeSelection.length && !schemeSelection.includes(item.scheme)) return false;
+
+  return parsedQuery.filters.every(({ field, value }) => {
+    if (field === "kampus" || field === "campus") return matchesCampus(item.campus, value);
+    if (field === "pimnas") {
+      const wantsPimnas = ["ya", "yes", "true", "1"].includes(value.toLowerCase());
+      const wantsNoPimnas = ["tidak", "no", "false", "0"].includes(value.toLowerCase());
+      return wantsPimnas ? itemIsPimnas : wantsNoPimnas ? !itemIsPimnas : false;
+    }
+    if (field === "dana" || field === "funding") return matchesFundingQuery(item.funding, value);
+    if (field === "skim" || field === "skema" || field === "scheme") return matchesScheme(item.scheme, value);
+    if (field === "ketua" || field === "leader") return normalizeSearchText(item.leader).includes(normalizeSearchText(value));
+    if (field === "dosen" || field === "dospem" || field === "pembimbing") {
+      return normalizeSearchText(item.supervisor).includes(normalizeSearchText(value));
+    }
+    if (field === "tahun" || field === "year") return String(item.year) === value;
+    if (field === "judul" || field === "title") return normalizeSearchText(item.title).includes(normalizeSearchText(value));
+    return false;
+  });
+}
+
+function populatePreviewFilters() {
+  const yearsInPreview = [...new Set(allPreviewItems.map((item) => String(item.year)))]
+    .sort((a, b) => Number(b) - Number(a));
+  [previewYearFrom, previewYearTo].forEach((select) => {
+    if (!select) return;
+    const allYearsOption = document.createElement("option");
+    allYearsOption.value = "";
+    allYearsOption.textContent = "Semua tahun";
+    select.replaceChildren(allYearsOption, ...yearsInPreview.map((year) => {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      return option;
+    }));
+  });
+
+  if (previewCampus) {
+    const campuses = [...new Set(allPreviewItems.map((item) => item.campus).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "id"));
+    previewCampus.replaceChildren(new Option("Semua universitas", ""), ...campuses.map((campus) => new Option(campus, campus)));
+  }
+
+  if (previewSchemes) {
+    const schemes = [...new Set(allPreviewItems.map((item) => item.scheme).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "id"));
+    const choices = ["PIMNAS", ...schemes];
+    previewSchemes.replaceChildren(...choices.map((scheme) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "archive-scheme-chip";
+      button.textContent = scheme;
+      button.dataset.scheme = scheme;
+      if (scheme === "PIMNAS") button.classList.add("archive-scheme-chip-pimnas");
+      button.setAttribute("aria-pressed", "false");
+      return button;
+    }));
+  }
+}
+
+function getFilteredPreviews() {
+  const query = previewSearch?.value.trim() || "";
+  const parsedQuery = parseSearchQuery(query);
+  const queryRequiresPimnas = parsedQuery.filters.some(({ field, value }) =>
+    field === "pimnas" && ["ya", "yes", "true", "1"].includes(value.toLowerCase()));
+  const pool = previewState.schemes.has("PIMNAS") || queryRequiresPimnas ? allPimnasPreviews : allLandingPreviews;
+  const fromYear = Number(previewYearFrom?.value) || null;
+  const toYear = Number(previewYearTo?.value) || null;
+  const campus = previewCampus?.value || "";
+  const minimumFunding = previewFundingMin?.value === "" ? null : Number(previewFundingMin?.value) * 1_000_000;
+  const maximumFunding = previewFundingMax?.value === "" ? null : Number(previewFundingMax?.value) * 1_000_000;
+  const filtered = pool.filter((item) => {
+    const funding = Number.isFinite(item.funding) && item.funding > 0 ? item.funding : null;
+    return matchesSearchFilters(item, parsedQuery, previewState.schemes)
+      && (!fromYear || Number(item.year) >= fromYear)
+      && (!toYear || Number(item.year) <= toYear)
+      && (!campus || item.campus === campus)
+      && (minimumFunding === null || (funding !== null && funding >= minimumFunding))
+      && (maximumFunding === null || (funding !== null && funding <= maximumFunding));
+  });
+
+  const sort = previewSort?.value || "newest";
+  filtered.sort((a, b) => {
+    if (sort === "title-asc") return (a.title || "").localeCompare(b.title || "", "id");
+    if (sort === "oldest") return Number(a.year) - Number(b.year);
+    if (sort === "funding-asc" || sort === "funding-desc") {
+      const aFunding = Number.isFinite(a.funding) && a.funding > 0 ? a.funding : null;
+      const bFunding = Number.isFinite(b.funding) && b.funding > 0 ? b.funding : null;
+      if (aFunding === null && bFunding !== null) return 1;
+      if (bFunding === null && aFunding !== null) return -1;
+      if (aFunding !== null && bFunding !== null && aFunding !== bFunding) {
+        return sort === "funding-desc" ? bFunding - aFunding : aFunding - bFunding;
+      }
+    }
+    return Number(b.year) - Number(a.year) || (a.title || "").localeCompare(b.title || "", "id");
+  });
+  return { pool, filtered };
+}
+
+function hasActivePreviewFilters() {
+  return Boolean(
+    previewSearch?.value.trim()
+    || previewYearFrom?.value
+    || previewYearTo?.value
+    || previewCampus?.value
+    || previewFundingMin?.value
+    || previewFundingMax?.value
+    || previewState.schemes.size
+    || (previewSort?.value && previewSort.value !== "newest"),
+  );
+}
+
+function createLockedPreview(item) {
+  const lockedPreview = document.createElement("div");
+  lockedPreview.className = "archive-locked-preview";
+
+  const card = createProjectCard(item);
+  card.setAttribute("aria-hidden", "true");
+  card.setAttribute("inert", "");
+
+  const overlay = document.createElement("div");
+  overlay.className = "archive-locked-preview-overlay";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "stats-gate-button";
+  const hiddenTitleCount = document.createElement("strong");
+  hiddenTitleCount.textContent = Math.max(0, summary.metrics.titleCount - 5).toLocaleString("id-ID");
+  button.append("Masuk untuk melihat ", hiddenTitleCount, " judul lainnya");
+  button.addEventListener("click", () => goToDashboard({}, "#demo-archive"));
+  overlay.append(button);
+  lockedPreview.append(card, overlay);
+  return lockedPreview;
+}
+
+function renderLandingPreviews() {
+  if (!teasersContainer) return;
+  const { pool, filtered } = getFilteredPreviews();
+  const showLockedPreview = !hasActivePreviewFilters() && filtered.length > 5;
+  const visibleItems = showLockedPreview ? filtered.slice(0, 5) : filtered;
+
+  if (previewTitle) previewTitle.textContent = "Sorotan judul PKM";
+  if (previewNote) {
+    previewNote.textContent = `Maksimal 3 cuplikan umum dan 3 cuplikan PIMNAS per tahun dari ${summary.metrics.yearStart}–${summary.metrics.yearEnd}; arsip lengkap tersedia di dashboard.`;
+  }
+  teasersContainer.setAttribute("aria-label", "Cuplikan judul PKM");
+  if (previewResultsCount) {
+    if (showLockedPreview) {
+      const hiddenTitleCount = document.createElement("strong");
+      hiddenTitleCount.textContent = Math.max(0, summary.metrics.titleCount - 5).toLocaleString("id-ID");
+      previewResultsCount.replaceChildren("5 judul ditampilkan · Masuk untuk melihat ", hiddenTitleCount, " judul lainnya.");
+    } else {
+      previewResultsCount.textContent = `Menampilkan ${filtered.length} dari ${pool.length} cuplikan.`;
+    }
+  }
+
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "archive-preview-empty";
+    empty.textContent = pool.length
+      ? "Tidak ada cuplikan yang cocok. Coba ubah atau reset filter."
+      : "Belum ada cuplikan judul.";
+    teasersContainer.replaceChildren(empty);
+    return;
+  }
+
+  const cards = visibleItems.map((item) => createProjectCard(item));
+  if (showLockedPreview) cards.push(...filtered.slice(5, 8).map((item) => createLockedPreview(item)));
+  teasersContainer.replaceChildren(...cards);
+}
+
+populatePreviewFilters();
+[previewSearch, previewYearFrom, previewYearTo, previewCampus, previewSort, previewFundingMin, previewFundingMax]
+  .forEach((control) => {
+    if (!control) return;
+    control.addEventListener(control instanceof HTMLInputElement ? "input" : "change", renderLandingPreviews);
+  });
+previewSchemes?.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button[data-scheme]");
+  if (!button) return;
+  const scheme = button.dataset.scheme;
+  if (previewState.schemes.has(scheme)) previewState.schemes.delete(scheme);
+  else previewState.schemes.add(scheme);
+  previewSchemes.querySelectorAll("button[data-scheme]").forEach((schemeButton) => {
+    const selected = previewState.schemes.has(schemeButton.dataset.scheme);
+    schemeButton.classList.toggle("active", selected);
+    schemeButton.setAttribute("aria-pressed", String(selected));
+  });
+  renderLandingPreviews();
+});
+querySuggestions?.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button[data-query-chip]");
+  if (!button || !previewSearch) return;
+  previewSearch.value = [previewSearch.value.trim(), button.dataset.queryChip].filter(Boolean).join(" ");
+  previewSearch.dispatchEvent(new Event("input", { bubbles: true }));
+  previewSearch.focus();
+});
+previewReset?.addEventListener("click", () => {
+  if (previewSearch) previewSearch.value = "";
+  if (previewYearFrom) previewYearFrom.value = "";
+  if (previewYearTo) previewYearTo.value = "";
+  if (previewCampus) previewCampus.value = "";
+  if (previewSort) previewSort.value = "newest";
+  if (previewFundingMin) previewFundingMin.value = "";
+  if (previewFundingMax) previewFundingMax.value = "";
+  previewState.schemes.clear();
+  previewSchemes?.querySelectorAll("button").forEach((button) => {
+    button.classList.remove("active");
+    button.setAttribute("aria-pressed", "false");
+  });
+  renderLandingPreviews();
+});
+renderLandingPreviews();
 
 // Timeline section
 const timelineYears = document.querySelector(".timeline-years");
 const timelineStatus = document.querySelector(".timeline-status");
 const timelineResults = document.querySelector(".timeline-results");
 const timelineLink = document.querySelector("#timeline-link");
+
+renderArchiveMetrics(document.querySelector("#landing-metrics"), summary.metrics);
+renderArchiveMetricsNote(document.querySelector("#landing-metrics-note"), summary.metrics);
 
 function renderTimelineYear(selectedYear) {
   const yearData = summary.years?.[selectedYear];
@@ -163,27 +451,7 @@ function renderTimelineYear(selectedYear) {
     return;
   }
 
-  timelineResults.replaceChildren(...previews.map((item) => {
-    const card = document.createElement("article");
-    card.className = "timeline-project-card";
-
-    const meta = document.createElement("div");
-    meta.className = "timeline-project-meta";
-    [selectedYear, item.scheme, item.campus].forEach((val) => {
-      const badge = document.createElement("span");
-      badge.textContent = val;
-      meta.append(badge);
-    });
-
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const note = document.createElement("p");
-    note.textContent = `Cuplikan arsip tahun ${selectedYear} · Masuk untuk penelusuran lengkap`;
-
-    card.append(meta, title, note);
-    return card;
-  }));
+  timelineResults.replaceChildren(...previews.map((item) => createProjectCard(item, { dark: true })));
 }
 
 if (timelineYears && years.length) {

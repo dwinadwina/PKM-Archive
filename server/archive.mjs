@@ -10,25 +10,53 @@ export function getCatalog() {
   const schemes = new Set();
   const stages = new Set();
   const years = {};
+  const hasPimnasStage = (row) =>
+    row.timeline?.some((entry) => entry.tahap?.toLowerCase() === "pimnas");
   const rows = judul.map((record) => {
     const { tahun, bidang, ketua, tahap_tertinggi, pendanaan, timeline } = record;
     const campus = universities.get(record.universitas_id) || "Kampus belum tercatat";
+    const supervisor = record.dosen_pembimbing || record.dospem || record.pembimbing;
     const row = {
-      title: record.judul, year: tahun, scheme: bidang, campus, leader: ketua,
-      status: tahap_tertinggi, funding: pendanaan?.nominal_rp, timeline,
+      id: record.id, title: record.judul, year: tahun, scheme: bidang, campus, leader: ketua,
+      supervisor, status: tahap_tertinggi, funding: pendanaan?.nominal_rp, timeline,
     };
     schemes.add(bidang);
     stages.add(tahap_tertinggi);
-    const group = years[tahun] ??= { count: 0, preview: [] };
+    const group = years[tahun] ??= { count: 0, preview: [], pimnasPreview: [] };
     group.count++;
     if (group.preview.length < 3) {
-      group.preview.push({ title: row.title, scheme: bidang, campus });
+      group.preview.push(row);
+    }
+    if (hasPimnasStage(row) && group.pimnasPreview.length < 3) {
+      group.pimnasPreview.push(row);
     }
     return { row, search: `${row.title} ${campus} ${ketua || ""}`.toLowerCase() };
   }).sort((a, b) => b.row.year - a.row.year);
+  const knownFunding = rows
+    .map(({ row }) => row.funding)
+    .filter((amount) => Number.isFinite(amount) && amount > 0);
+  const fundingTotal = knownFunding.reduce((total, amount) => total + amount, 0);
+  const yearsCovered = rows.map(({ row }) => row.year);
+  const metrics = {
+    titleCount: rows.length,
+    pimnasCount: rows.filter(({ row }) => hasPimnasStage(row)).length,
+    campusCount: new Set(rows.map(({ row }) => row.campus)
+      .filter((campus) => campus !== "Kampus belum tercatat")).size,
+    schemeCount: schemes.size,
+    fundingCount: knownFunding.length,
+    fundingTotal,
+    fundingMissingCount: rows.length - knownFunding.length,
+    verificationCount: metadata.jumlah_baris_perlu_verifikasi || 0,
+    yearStart: Math.min(...yearsCovered),
+    yearEnd: Math.max(...yearsCovered),
+  };
   const summary = {
     total: rows.length, years, schemes: [...schemes].sort(), stages: [...stages].sort(),
-    coverage: metadata.cakupan_terbatas,
+    coverage: metadata.cakupan_terbatas, metrics,
+    landingPreview: Object.values(years).flatMap(({ preview }) => preview)
+      .sort((a, b) => b.year - a.year),
+    pimnasPreview: Object.values(years).flatMap(({ pimnasPreview }) => pimnasPreview)
+      .sort((a, b) => b.year - a.year),
   };
   catalog = { rows, summary };
   return catalog;
