@@ -195,8 +195,8 @@ function renderProfile() {
 
   document.querySelector("#playground-level").textContent = `Level ${level}`;
   document.querySelector("#playground-rank").textContent = rank;
-  document.querySelector("#playground-points").textContent = `${state.xp} XP terkumpul`;
-  document.querySelector("#playground-next-level").textContent = `${100 - progress} XP menuju level berikutnya`;
+  document.querySelector("#playground-points").textContent = `${state.xp} point terkumpul`;
+  document.querySelector("#playground-next-level").textContent = `${100 - progress} point menuju level berikutnya`;
   if (fill) fill.style.width = `${progress}%`;
   track?.setAttribute("aria-valuenow", String(progress));
 }
@@ -266,7 +266,7 @@ function gameHeader(gameId, progress, progressLabel, score) {
           <p>${escapeHtml(game.difficulty)} <span>·</span> ${escapeHtml(game.time)}</p>
           <h3 class="workspace-title" tabindex="-1">${escapeHtml(game.title)}</h3>
         </div>
-        <strong class="game-run-score">${score} XP</strong>
+        <strong class="game-run-score">${score} point</strong>
       </div>
       <div class="game-progress-track" role="progressbar" aria-label="Progres ${escapeHtml(game.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}">
         <span style="width:${Math.max(0, Math.min(100, progress))}%"></span>

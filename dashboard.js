@@ -17,6 +17,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { initIdeaPlayground } from "./idea-playground.js";
+import { createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
 
 const main = document.querySelector("main");
 const menuToggle = document.querySelector(".menu-toggle");
@@ -27,10 +28,6 @@ const googleLoginButton = document.querySelector("#google-login");
 const authMessage = document.querySelector("#auth-message");
 const dashboardSection = document.querySelector("#dashboard");
 const accountEmailEl = document.querySelector("#account-email");
-
-const totalEl = document.querySelector("#demo-total");
-const yearRangeEl = document.querySelector("#demo-year-range");
-const schemeCountEl = document.querySelector("#demo-scheme-count");
 
 const searchInput = document.querySelector("#demo-search");
 const yearSelect = document.querySelector("#demo-year");
@@ -60,6 +57,9 @@ let filtersInitialized = false;
 let firestoreRevision = 0;
 let saveQueue = Promise.resolve();
 let saveTimer = 0;
+
+renderArchiveMetrics(document.querySelector("#dashboard-metrics"), summary.metrics);
+renderArchiveMetricsNote(document.querySelector("#dashboard-metrics-note"), summary.metrics);
 
 function closeMenu() {
   navLinks?.classList.remove("open");
@@ -98,11 +98,6 @@ function populateSummaryAndFilters() {
   filtersInitialized = true;
 
   const years = Object.keys(summary.years || {}).sort((a, b) => Number(b) - Number(a));
-  if (totalEl) totalEl.textContent = (summary.total || 0).toLocaleString("id-ID");
-  if (yearRangeEl && years.length) {
-    yearRangeEl.textContent = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : years[0];
-  }
-  if (schemeCountEl) schemeCountEl.textContent = String((summary.schemes || []).length);
 
   const appendOptions = (select, values) => {
     if (!select) return;
@@ -131,67 +126,6 @@ function populateSummaryAndFilters() {
   }
   const pageParam = Number(params.get("page"));
   if (Number.isInteger(pageParam) && pageParam > 0) currentPage = pageParam;
-}
-
-function formatRupiah(value) {
-  if (!Number.isFinite(value) || value <= 0) return "";
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatTimelineText(timeline) {
-  if (!timeline || typeof timeline !== "object") return "Belum ada rincian linimasa tambahan.";
-  const entries = Object.entries(timeline).filter(([, v]) => v !== null && v !== undefined && v !== "");
-  if (!entries.length) return "Belum ada rincian linimasa tambahan.";
-  return entries.map(([key, val]) => `${key.replace(/_/g, " ")}: ${typeof val === "object" ? JSON.stringify(val) : val}`).join(" · ");
-}
-
-function createProjectCard(item) {
-  const card = document.createElement("article");
-  card.className = "project-card";
-
-  const top = document.createElement("div");
-  top.className = "project-card-top";
-
-  const schemeTag = document.createElement("span");
-  schemeTag.className = "dummy-tag";
-  schemeTag.textContent = item.scheme || "PKM";
-
-  const yearSpan = document.createElement("span");
-  yearSpan.className = "project-year";
-  yearSpan.textContent = String(item.year || "");
-  top.append(schemeTag, yearSpan);
-
-  const title = document.createElement("h3");
-  title.textContent = item.title;
-
-  const status = document.createElement("p");
-  status.className = "project-status";
-  status.textContent = item.status || "Tercatat";
-
-  const campus = document.createElement("p");
-  campus.className = "project-scheme";
-  campus.textContent = item.campus || "Kampus belum tercatat";
-
-  const leader = document.createElement("p");
-  leader.className = "project-scheme project-leader";
-  const fundingText = formatRupiah(item.funding);
-  leader.textContent = [item.leader ? `Ketua: ${item.leader}` : "", fundingText].filter(Boolean).join(" · ");
-
-  const details = document.createElement("details");
-  const summaryEl = document.createElement("summary");
-  summaryEl.textContent = "Rincian arsip";
-  const timelineP = document.createElement("p");
-  timelineP.textContent = formatTimelineText(item.timeline);
-  details.append(summaryEl, timelineP);
-
-  card.append(top, title, status, campus);
-  if (leader.textContent) card.append(leader);
-  card.append(details);
-  return card;
 }
 
 async function fetchArchive(page = currentPage) {
@@ -232,7 +166,7 @@ async function fetchArchive(page = currentPage) {
     currentPage = data.page || 1;
     const items = Array.isArray(data.items) ? data.items : [];
 
-    projectsGrid?.replaceChildren(...items.map(createProjectCard));
+    projectsGrid?.replaceChildren(...items.map((item) => createProjectCard(item)));
     if (emptyEl) emptyEl.hidden = items.length > 0;
     if (resultCountEl) {
       resultCountEl.textContent = `${(data.total || 0).toLocaleString("id-ID")} judul ditemukan · Halaman ${currentPage} dari ${totalPages}`;
