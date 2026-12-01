@@ -68,7 +68,7 @@ PKM-Archive/
 ## Menjalankan Secara Lokal
 
 ### 1. Prasyarat
-- **Node.js** (disarankan v18+) dan **npm**
+- **Node.js** 22.12+ dan **npm**
 - Proyek **Firebase** dengan **Google Sign-In** dan **Cloud Firestore** aktif
 
 ### 2. Instalasi
@@ -116,7 +116,24 @@ firebase deploy --only firestore:rules
 ```
 
 ### Vercel
-Proyek ini sudah dilengkapi `vercel.json` yang membundel `data/*.json` ke dalam serverless function `api/archive.mjs`. Tambahkan keempat variabel `VITE_FIREBASE_*` pada pengaturan **Environment Variables** di Vercel sebelum melakukan deploy.
+
+File `.env` dipakai di komputer lokal dan sudah diabaikan Git. Untuk hosting dari GitHub, isi konfigurasi Firebase langsung di proyek Vercel.
+
+1. Di **Firebase Console**, buat proyek lalu buka **Project settings → General → Your apps**. Daftarkan aplikasi **Web** dan buka **SDK setup and configuration → Config** untuk melihat objek `firebaseConfig`.
+2. Di **Authentication → Sign-in method**, aktifkan **Google**, pilih email dukungan, lalu simpan. Di **Firestore Database**, buat database `(default)` dalam mode produksi. Buka tab **Rules**, salin isi `firestore.rules` dari repo, lalu klik **Publish**.
+3. Impor repo GitHub ke Vercel. Gunakan root repo sebagai **Root Directory**. File `vercel.json` sudah mengatur build Vite dan menyertakan `data/*.json` untuk fungsi pencarian.
+4. Buka **Environment Variables** pada layar impor atau di pengaturan proyek Vercel. Tambahkan setiap baris pada tabel berikut sebagai satu pasangan nama dan nilai. Pilih **Production**, serta **Preview** jika ingin menguji deployment cabang.
+
+| Nama di Vercel | Nilai dari `firebaseConfig` |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+
+5. Klik **Deploy**. Jika situs sudah di-deploy sebelum variabel diisi atau diubah, buka **Deployments → Redeploy** agar build memakai nilai terbaru. [Panduan environment variables Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
+6. Di Firebase, buka **Authentication → Settings → Authorized domains → Add domain**. Masukkan hostname situs yang sebenarnya, misalnya `nama-proyek.vercel.app`, tanpa `https://` atau path. Tambahkan juga hostname preview jika dipakai untuk menguji login. Nilai `VITE_FIREBASE_AUTH_DOMAIN` tetap mengikuti konfigurasi aplikasi web Firebase.
+7. Buka situs, masuk dengan akun Google `@apps.ipb.ac.id`, mainkan satu permainan, lalu muat ulang dashboard untuk memeriksa apakah progres tersimpan.
 
 ---
 
