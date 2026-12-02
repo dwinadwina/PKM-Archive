@@ -6,19 +6,22 @@ export function getCatalog() {
   if (catalog) return catalog;
   const read = (name) => JSON.parse(readFileSync(`data/${name}.json`, "utf8"));
   const universities = new Map(read("universitas").map(({ id, nama }) => [id, nama]));
-  const { judul, metadata } = read("pkm_archive");
+  const { judul, metadata, perlu_verifikasi } = read("pkm_archive");
   const schemes = new Set();
   const stages = new Set();
   const years = {};
   const hasPimnasStage = (row) =>
-    row.timeline?.some((entry) => entry.tahap?.toLowerCase() === "pimnas");
+    row.isPimnas;
   const rows = judul.map((record) => {
     const { tahun, bidang, ketua, tahap_tertinggi, pendanaan, timeline } = record;
-    const campus = universities.get(record.universitas_id) || "Kampus belum tercatat";
+    const campus = record.universitas || universities.get(record.universitas_id) || "Kampus belum tercatat";
     const supervisor = record.dosen_pembimbing || record.dospem || record.pembimbing;
     const row = {
       id: record.id, title: record.judul, year: tahun, scheme: bidang, campus, leader: ketua,
-      supervisor, status: tahap_tertinggi, funding: pendanaan?.nominal_rp, timeline,
+      supervisor, status: tahap_tertinggi, funding: record.pendanaan_rp ?? pendanaan?.nominal_rp,
+      isPimnas: ["pimnas", "pemenang"].includes(tahap_tertinggi) || Boolean(timeline?.some(entry => entry.tahap === "pimnas")),
+      teamAwards: record.hasil_pimnas || [],
+      individualAwards: (record.penghargaan_individu || []).map(({ nama, penghargaan }) => ({ nama, penghargaan })),
     };
     schemes.add(bidang);
     stages.add(tahap_tertinggi);
@@ -46,13 +49,13 @@ export function getCatalog() {
     fundingCount: knownFunding.length,
     fundingTotal,
     fundingMissingCount: rows.length - knownFunding.length,
-    verificationCount: metadata.jumlah_baris_perlu_verifikasi || 0,
+    verificationCount: perlu_verifikasi?.length ?? metadata?.jumlah_baris_perlu_verifikasi ?? 0,
     yearStart: Math.min(...yearsCovered),
     yearEnd: Math.max(...yearsCovered),
   };
   const summary = {
     total: rows.length, years, schemes: [...schemes].sort(), stages: [...stages].sort(),
-    coverage: metadata.cakupan_terbatas, metrics,
+    coverage: metadata?.cakupan_terbatas, metrics,
     landingPreview: Object.values(years).flatMap(({ preview }) => preview)
       .sort((a, b) => b.year - a.year),
     pimnasPreview: Object.values(years).flatMap(({ pimnasPreview }) => pimnasPreview)

@@ -180,8 +180,11 @@ export function createProjectCard(project, { dark = false } = {}) {
   };
   addTag(project.year, "project-chip-year");
   addTag(project.scheme, "project-chip-scheme");
-  if (project.timeline?.some((entry) => entry.tahap?.toLowerCase() === "pimnas")) {
+  if (project.isPimnas) {
     addTag("PIMNAS", "project-chip-pimnas");
+  }
+  for (const award of project.teamAwards || []) {
+    addTag(award, "project-chip-pimnas");
   }
   const fundingText = formatRupiah(project.funding);
   const fundingTag = addTag(fundingText || "Nominal belum tercatat", fundingText ? "project-chip-funding" : "project-chip-funding-missing");
@@ -224,6 +227,12 @@ export function createProjectCard(project, { dark = false } = {}) {
     supervisorText.textContent = project.supervisor;
     supervisor.append(createProjectInfoIcon("supervisor"), supervisorText);
     information.append(supervisor);
+  }
+
+  for (const { nama, penghargaan } of project.individualAwards || []) {
+    const award = document.createElement("span");
+    award.textContent = ["Penghargaan individu", penghargaan, nama].filter(Boolean).join(" · ");
+    information.append(award);
   }
 
   const footer = document.createElement("div");
