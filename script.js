@@ -131,7 +131,7 @@ const normalizeSearchText = (value) => String(value || "")
   .toLocaleLowerCase("id")
   .replace(/[^a-z0-9]+/g, " ")
   .trim();
-const hasPimnas = (item) => item.timeline?.some((entry) => entry.tahap?.toLowerCase() === "pimnas");
+const hasPimnas = (item) => item.isPimnas;
 
 function parseSearchQuery(query) {
   const tokens = query.match(/[a-z]+:"[^"]*"|"[^"]+"|\S+/gi) || [];
