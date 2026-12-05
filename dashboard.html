@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="scroll-progress" aria-hidden="true"></div>
     <main data-page="auth">
       <nav class="nav container" aria-label="Main navigation">
         <a class="brand" href="/" aria-label="PKM Archive home">
@@ -47,7 +46,7 @@
       </section>
       <section class="demo-dashboard" id="dashboard" hidden>
         <div class="container">
-          <header class="dashboard-heading">
+          <header class="dashboard-heading" data-reveal>
             <p class="dashboard-eyebrow"><span></span> DASHBOARD MAHASISWA</p>
             <h1>Selamat datang di<br /><strong>PKM Archive.</strong></h1>
             <p>Telusuri arsip PKM atau lanjutkan permainan idemu.</p>
@@ -57,10 +56,10 @@
           </header>
 
           <section class="dashboard-summary stats-grid archive-metrics-grid" id="dashboard-metrics" aria-label="Statistik arsip PKM"></section>
-          <p class="archive-metrics-note dashboard-metrics-note" id="dashboard-metrics-note"></p>
+          <p class="archive-metrics-note dashboard-metrics-note" id="dashboard-metrics-note" data-reveal></p>
 
           <section class="demo-archive" id="demo-archive" aria-labelledby="demo-archive-title">
-            <div class="demo-archive-heading">
+            <div class="demo-archive-heading" data-reveal>
               <div>
                 <p class="archive-label">KOLEKSI PKM</p>
                 <h2 id="demo-archive-title">Telusuri arsip</h2>
@@ -69,7 +68,7 @@
               <a href="#idea-playground">Buka permainan ide</a>
             </div>
 
-            <div class="archive-filters">
+            <div class="archive-filters" data-reveal>
               <label class="search-control">
                 <span>Cari judul atau kampus</span>
                 <input id="demo-search" type="search" placeholder="Contoh: energi, pangan..." autocomplete="off" />
@@ -89,11 +88,11 @@
               <button class="clear-filters" id="clear-demo-filters" type="button">Reset filter</button>
             </div>
 
-            <div class="results-heading">
+            <div class="results-heading" data-reveal>
               <p id="demo-result-count" aria-live="polite">Memuat arsip…</p>
 
             </div>
-            <div class="project-grid" id="demo-projects" aria-live="polite"></div>
+            <div class="project-grid" id="demo-projects" data-reveal aria-live="polite"></div>
             <p class="empty-results" id="demo-empty" hidden>Tidak ada judul yang cocok. Coba ubah kata pencarian atau filter.</p>
             <div class="archive-pages"><button class="clear-filters" id="prev-page" type="button" disabled>Sebelumnya</button><button class="clear-filters" id="next-page" type="button" disabled>Berikutnya</button><button class="clear-filters" id="retry-archive" type="button" hidden>Coba lagi</button></div>
           </section>
@@ -101,7 +100,7 @@
         <div id="game-loading" class="container" role="status">Memuat progres permainan…</div>
       <section class="idea-playground" id="idea-playground" hidden aria-labelledby="playground-title">
         <div class="container">
-          <header class="playground-heading">
+          <header class="playground-heading" data-reveal>
             <p class="playground-eyebrow">PKM IDEA PLAYGROUND</p>
             <h2 id="playground-title">Dari rasa ingin tahu<br /><strong>menjadi gagasan yang terarah.</strong></h2>
             <p>Eksplorasi masalah, rancang pendekatan, lalu uji kejelasan idemu lewat lima permainan edukatif.</p>
@@ -128,7 +127,7 @@
             <li><span>03</span><strong>Uji dan perbaiki</strong><small>Idea Detective · Title Analyzer</small></li>
           </ol>
 
-          <div class="playground-game-grid">
+          <div class="playground-game-grid" data-reveal>
             <article class="playground-game-card game-hunter">
               <div class="game-card-top">
                 <span class="game-card-icon" aria-hidden="true">

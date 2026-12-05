@@ -17,7 +17,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { initIdeaPlayground } from "./idea-playground.js";
-import { createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
+import { animateArchiveMetrics, createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
 
 const main = document.querySelector("main");
 const menuToggle = document.querySelector(".menu-toggle");
@@ -43,7 +43,9 @@ const retryButton = document.querySelector("#retry-archive");
 
 const gameLoading = document.querySelector("#game-loading");
 const ideaPlayground = document.querySelector("#idea-playground");
-const scrollProgress = document.querySelector(".scroll-progress");
+
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+document.documentElement.classList.add("has-motion");
 
 const IPB_EMAIL_REGEX = /^[^@\s]+@apps\.ipb\.ac\.id$/i;
 const MAX_PROGRESS_BYTES = 750000;
@@ -58,17 +60,32 @@ let firestoreRevision = 0;
 let saveQueue = Promise.resolve();
 let saveTimer = 0;
 
-renderArchiveMetrics(document.querySelector("#dashboard-metrics"), summary.metrics);
+const revealObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("is-visible");
+    observer.unobserve(entry.target);
+  });
+}, { threshold: 0.14, rootMargin: "0px 0px -35px 0px" });
+
+document.querySelectorAll("[data-reveal]").forEach((element) => revealObserver.observe(element));
+
+const dashboardMetrics = document.querySelector("#dashboard-metrics");
+renderArchiveMetrics(dashboardMetrics, summary.metrics);
+dashboardMetrics?.querySelectorAll("[data-reveal]").forEach((element) => revealObserver.observe(element));
+animateArchiveMetrics(dashboardMetrics);
 renderArchiveMetricsNote(document.querySelector("#dashboard-metrics-note"), summary.metrics);
 
 function closeMenu() {
   navLinks?.classList.remove("open");
   menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Open menu");
 }
 
 menuToggle?.addEventListener("click", () => {
   const isOpen = navLinks?.classList.toggle("open") ?? false;
   menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
 });
 
 document.addEventListener("click", (event) => {
@@ -79,19 +96,8 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   event.preventDefault();
   closeMenu();
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  target.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
 });
-
-let progressFrame = 0;
-window.addEventListener("scroll", () => {
-  if (progressFrame) return;
-  progressFrame = requestAnimationFrame(() => {
-    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
-    scrollProgress?.style.setProperty("transform", `scaleX(${Math.min(1, Math.max(0, progress))})`);
-    progressFrame = 0;
-  });
-}, { passive: true });
 
 function populateSummaryAndFilters() {
   if (filtersInitialized) return;

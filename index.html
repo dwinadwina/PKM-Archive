@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="scroll-progress" aria-hidden="true"></div>
     <main>
       <nav class="nav container" aria-label="Main navigation">
         <a class="brand" href="#home" aria-label="PKM Archive home">
@@ -99,7 +98,7 @@
 
       <section class="platform-stats" aria-labelledby="platform-stats-title" aria-describedby="landing-metrics-note">
         <div class="container">
-          <div class="stats-heading">
+          <div class="stats-heading" data-reveal>
             <div>
               <p class="stats-kicker">GAMBARAN PLATFORM</p>
               <h2 id="platform-stats-title">Jelajahi isi <strong>PKM Archive.</strong></h2>
@@ -108,16 +107,16 @@
           </div>
 
           <div class="stats-grid archive-metrics-grid" id="landing-metrics" aria-label="Statistik arsip PKM"></div>
-          <p class="archive-metrics-note" id="landing-metrics-note"></p>
+          <p class="archive-metrics-note" id="landing-metrics-note" data-reveal></p>
 
-          <div class="archive-teasers-heading">
+          <div class="archive-teasers-heading" data-reveal>
             <div>
               <p class="stats-kicker">SOROTAN ARSIP</p>
               <h3 id="preview-title">Sorotan judul PKM</h3>
             </div>
             <p id="preview-note" aria-live="polite">Maksimal 3 cuplikan per tahun; arsip lengkap tersedia di dashboard.</p>
           </div>
-          <div class="archive-filter-panel" aria-labelledby="archive-filter-title">
+          <div class="archive-filter-panel" data-reveal aria-labelledby="archive-filter-title">
             <div class="archive-filter-title-row">
               <h4 id="archive-filter-title">Cari &amp; Filter</h4>
               <span>Filter hanya mencakup cuplikan pilihan di landing page.</span>
@@ -170,11 +169,11 @@
               <div id="preview-schemes" role="group" aria-label="Filter beberapa skema PKM dan capaian PIMNAS"></div>
             </div>
           </div>
-          <div class="archive-results-toolbar">
+          <div class="archive-results-toolbar" data-reveal>
             <p id="preview-results-count" role="status" aria-live="polite"></p>
             <button type="button" id="preview-reset">Reset filter</button>
           </div>
-          <div class="project-grid archive-teasers" aria-label="Cuplikan judul PKM terbaru" aria-live="polite"></div>
+          <div class="project-grid archive-teasers" data-reveal aria-label="Cuplikan judul PKM terbaru" aria-live="polite"></div>
         </div>
       </section>
 
@@ -186,7 +185,7 @@
             <span>Tiga langkah yang langsung menghubungkan arsip, rentang tahun, dan ruang pengembangan ide.</span>
           </div>
 
-          <div class="feature-actions">
+          <div class="feature-actions" data-reveal>
             <a class="feature-action" href="#public-search">
               <span class="feature-action-index">01</span>
               <span class="feature-action-copy"><strong>Cari judul PKM</strong><small>Cari berdasarkan judul, kata kunci, atau nama kampus.</small></span>
