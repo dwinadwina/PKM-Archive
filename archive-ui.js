@@ -76,25 +76,95 @@ function formatCompactRupiah(value) {
   return `Rp${formatNumber(Math.round(value))}`;
 }
 
+function getFundingCounter(value) {
+  if (!Number.isFinite(value)) return { target: 0, prefix: "", suffix: "", decimals: 0 };
+  if (value >= 1_000_000_000) {
+    return { target: value / 1_000_000_000, prefix: "Rp", suffix: " miliar", decimals: 2 };
+  }
+  if (value >= 1_000_000) {
+    return { target: value / 1_000_000, prefix: "Rp", suffix: " jt", decimals: 2 };
+  }
+  return { target: Math.round(value), prefix: "Rp", suffix: "", decimals: 0 };
+}
+
 function formatRupiah(value) {
   if (!Number.isFinite(value) || value <= 0) return null;
   return `Rp${formatNumber(Math.round(value))}`;
 }
 
+export function animateArchiveMetrics(container) {
+  const counters = container?.querySelectorAll(".archive-metric-value[data-count-target]");
+  if (!counters?.length) return;
+
+  const showFinalValues = () => {
+    counters.forEach((counter) => {
+      counter.textContent = counter.dataset.countFinal;
+    });
+  };
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    showFinalValues();
+    return;
+  }
+
+  const animateCounter = (counter, index) => {
+    const target = Number(counter.dataset.countTarget);
+    const decimals = Number(counter.dataset.countDecimals);
+    const prefix = counter.dataset.countPrefix || "";
+    const suffix = counter.dataset.countSuffix || "";
+    const finalValue = counter.dataset.countFinal;
+    const duration = 1800;
+
+    window.setTimeout(() => {
+      const startedAt = performance.now();
+      const update = (now) => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        const currentValue = target * easedProgress;
+        counter.textContent = progress === 1
+          ? finalValue
+          : `${prefix}${currentValue.toLocaleString("id-ID", { maximumFractionDigits: decimals })}${suffix}`;
+        if (progress < 1) requestAnimationFrame(update);
+      };
+
+      requestAnimationFrame(update);
+    }, index * 70);
+  };
+
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      currentObserver.unobserve(entry.target);
+      counters.forEach(animateCounter);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+  observer.observe(container);
+}
+
 export function renderArchiveMetrics(container, metrics) {
   if (!container || !metrics) return;
 
+  const fundingCounter = getFundingCounter(metrics.fundingTotal);
   const cards = [
-    { icon: "📚", label: "Judul PKM", value: formatNumber(metrics.titleCount), detail: `${metrics.yearStart}–${metrics.yearEnd}` },
-    { icon: "🏆", label: "PIMNAS", value: formatNumber(metrics.pimnasCount), detail: "judul dengan jejak PIMNAS" },
-    { icon: "🏫", label: "Perguruan tinggi", value: formatNumber(metrics.campusCount), detail: "kampus terwakili" },
-    { icon: "🎯", label: "Jenis skema", value: formatNumber(metrics.schemeCount), detail: "skema dalam arsip" },
-    { icon: "💰", label: "Dana tercatat", value: formatCompactRupiah(metrics.fundingTotal), detail: `pada ${formatNumber(metrics.fundingCount)} judul` },
+    { icon: "📚", label: "Judul PKM", value: formatNumber(metrics.titleCount), target: metrics.titleCount, detail: `${metrics.yearStart}–${metrics.yearEnd}` },
+    { icon: "🏆", label: "PIMNAS", value: formatNumber(metrics.pimnasCount), target: metrics.pimnasCount, detail: "judul dengan jejak PIMNAS" },
+    { icon: "🏫", label: "Perguruan tinggi", value: formatNumber(metrics.campusCount), target: metrics.campusCount, detail: "kampus terwakili" },
+    { icon: "🎯", label: "Jenis skema", value: formatNumber(metrics.schemeCount), target: metrics.schemeCount, detail: "skema dalam arsip" },
+    {
+      icon: "💰",
+      label: "Dana tercatat",
+      value: formatCompactRupiah(metrics.fundingTotal),
+      ...fundingCounter,
+      detail: `pada ${formatNumber(metrics.fundingCount)} judul`,
+    },
   ];
 
-  container.replaceChildren(...cards.map(({ icon, label, value, detail }) => {
+  container.replaceChildren(...cards.map(({ icon, label, value, target, prefix = "", suffix = "", decimals = 0, detail }, index) => {
     const card = document.createElement("article");
     card.className = "archive-metric-card";
+    card.dataset.reveal = "";
+    card.style.setProperty("--reveal-delay", `${index * 75}ms`);
 
     const iconEl = document.createElement("span");
     iconEl.className = "archive-metric-icon";
@@ -107,7 +177,13 @@ export function renderArchiveMetrics(container, metrics) {
 
     const valueEl = document.createElement("strong");
     valueEl.className = "archive-metric-value";
-    valueEl.textContent = value;
+    valueEl.dataset.countTarget = String(Number(target) || 0);
+    valueEl.dataset.countDecimals = String(decimals);
+    valueEl.dataset.countPrefix = prefix;
+    valueEl.dataset.countSuffix = suffix;
+    valueEl.dataset.countFinal = value;
+    valueEl.setAttribute("aria-label", value);
+    valueEl.textContent = `${prefix}${(0).toLocaleString("id-ID")}${suffix}`;
 
     const detailEl = document.createElement("small");
     detailEl.className = "archive-metric-detail";

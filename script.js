@@ -1,5 +1,5 @@
 import summary from "virtual:archive-summary";
-import { createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
+import { animateArchiveMetrics, createProjectCard, renderArchiveMetrics, renderArchiveMetricsNote } from "./archive-ui.js";
 
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
@@ -13,11 +13,13 @@ document.documentElement.classList.add("has-motion");
 function closeMenu() {
   navLinks?.classList.remove("open");
   menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Open menu");
 }
 
 menuToggle?.addEventListener("click", () => {
   const isOpen = navLinks?.classList.toggle("open") ?? false;
   menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
 });
 
 function goToDashboard(params = {}, hash = "") {
@@ -45,10 +47,7 @@ publicSearchInput?.addEventListener("keydown", (event) => {
 });
 
 function scrollToTarget(target) {
-  const previousBehavior = document.documentElement.style.scrollBehavior;
-  document.documentElement.style.scrollBehavior = "auto";
-  target.scrollIntoView({ behavior: "auto", block: "start" });
-  document.documentElement.style.scrollBehavior = previousBehavior;
+  target.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
 }
 
 document.addEventListener("click", (event) => {
@@ -80,7 +79,12 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
   });
 }, { threshold: 0.14, rootMargin: "0px 0px -35px 0px" });
 
-document.querySelectorAll("[data-reveal]").forEach((element) => revealObserver.observe(element));
+function observeReveals(root = document) {
+  if (!root) return;
+  root.querySelectorAll("[data-reveal]:not(.is-visible)").forEach((element) => revealObserver.observe(element));
+}
+
+observeReveals();
 
 const sectionObserver = new IntersectionObserver((entries) => {
   const visibleSection = entries
@@ -424,7 +428,10 @@ const timelineStatus = document.querySelector(".timeline-status");
 const timelineResults = document.querySelector(".timeline-results");
 const timelineLink = document.querySelector("#timeline-link");
 
-renderArchiveMetrics(document.querySelector("#landing-metrics"), summary.metrics);
+const landingMetrics = document.querySelector("#landing-metrics");
+renderArchiveMetrics(landingMetrics, summary.metrics);
+observeReveals(landingMetrics);
+animateArchiveMetrics(landingMetrics);
 renderArchiveMetricsNote(document.querySelector("#landing-metrics-note"), summary.metrics);
 
 function renderTimelineYear(selectedYear) {
@@ -488,16 +495,4 @@ hero?.addEventListener("pointermove", (event) => {
   const y = ((event.clientY - bounds.top) / bounds.height) * 100;
   hero.style.setProperty("--glow-x", `${x}%`);
   hero.style.setProperty("--glow-y", `${y}%`);
-}, { passive: true });
-
-const scrollProgress = document.querySelector(".scroll-progress");
-let progressFrame = 0;
-window.addEventListener("scroll", () => {
-  if (progressFrame) return;
-  progressFrame = requestAnimationFrame(() => {
-    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
-    scrollProgress?.style.setProperty("transform", `scaleX(${Math.min(1, Math.max(0, progress))})`);
-    progressFrame = 0;
-  });
 }, { passive: true });
