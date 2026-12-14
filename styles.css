@@ -1174,6 +1174,7 @@ main[data-page="dashboard"] .nav-links a.active::after { bottom: -8px; }
   position: relative;
   overflow: hidden;
   padding: 92px 0 84px;
+  scroll-margin-top: 96px;
   background:
     radial-gradient(ellipse at 92% 8%, rgba(83,107,255,.1), transparent 28%),
     radial-gradient(ellipse at 5% 48%, rgba(131,156,255,.08), transparent 32%),

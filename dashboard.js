@@ -59,6 +59,7 @@ let filtersInitialized = false;
 let firestoreRevision = 0;
 let saveQueue = Promise.resolve();
 let saveTimer = 0;
+let pendingPlaygroundNavigation = false;
 
 const revealObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach((entry) => {
@@ -96,6 +97,15 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   event.preventDefault();
   closeMenu();
+
+  if (target === ideaPlayground && target.hidden) {
+    pendingPlaygroundNavigation = true;
+    if (window.location.hash !== link.hash) history.pushState(null, "", link.hash);
+    gameLoading?.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
+    return;
+  }
+
+  pendingPlaygroundNavigation = false;
   target.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
 });
 
@@ -313,6 +323,12 @@ async function setupPlaygroundForUser(db, user) {
 
   if (gameLoading) gameLoading.hidden = true;
   if (ideaPlayground) ideaPlayground.hidden = false;
+  if (ideaPlayground && (pendingPlaygroundNavigation || window.location.hash === "#idea-playground")) {
+    pendingPlaygroundNavigation = false;
+    requestAnimationFrame(() => {
+      ideaPlayground.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
+    });
+  }
 }
 
 const firebaseConfig = {
