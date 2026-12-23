@@ -278,7 +278,17 @@ async function writeProgressToFirestore(db, uid, serialized) {
 
 async function setupPlaygroundForUser(db, user) {
   if (gameLoading) gameLoading.hidden = false;
-  if (ideaPlayground) ideaPlayground.hidden = true;
+  if (ideaPlayground) {
+    ideaPlayground.hidden = false;
+    ideaPlayground.inert = true;
+    ideaPlayground.setAttribute("aria-busy", "true");
+  }
+  if (ideaPlayground && (pendingPlaygroundNavigation || window.location.hash === "#idea-playground")) {
+    pendingPlaygroundNavigation = false;
+    requestAnimationFrame(() => {
+      ideaPlayground.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
+    });
+  }
 
   let initialProgress = null;
   let defaultNote = "Progres dan ide tersimpan di akun Google IPB milikmu. Saran permainan bukan penilaian resmi seleksi.";
@@ -322,12 +332,9 @@ async function setupPlaygroundForUser(db, user) {
   });
 
   if (gameLoading) gameLoading.hidden = true;
-  if (ideaPlayground) ideaPlayground.hidden = false;
-  if (ideaPlayground && (pendingPlaygroundNavigation || window.location.hash === "#idea-playground")) {
-    pendingPlaygroundNavigation = false;
-    requestAnimationFrame(() => {
-      ideaPlayground.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
-    });
+  if (ideaPlayground) {
+    ideaPlayground.inert = false;
+    ideaPlayground.removeAttribute("aria-busy");
   }
 }
 
